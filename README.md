@@ -6,6 +6,28 @@ Linux 容器开发环境一键安装脚本（交互菜单 / 国内镜像换源 /
 
 移植自 [jieapi/AiCode](https://github.com/jieapi/AiCode) 的 `provision.sh` + `lib/env-common.sh`（GPL-3.0），去掉了 App 专属逻辑，合并为单文件，并补充 Alpine 动态分支探测与 Docker 场景。
 
+## 一键安装（复制即用）
+
+```sh
+sh -c "$(curl -fsSL https://cdn.jsdelivr.net/gh/PVQ520/droidspaces-setup@main/setup.sh)"
+```
+
+jsDelivr 是国内可直连的 GitHub CDN，自动代理 `raw.githubusercontent.com`，不用再手工套 `gh-proxy`。
+
+备用（jsDelivr 不可用时）：
+
+```sh
+sh -c "$(curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/PVQ520/droidspaces-setup/main/setup.sh)"
+```
+
+装成常驻命令 `dsetup`，以后直接敲 `dsetup`：
+
+```sh
+curl -fsSL -o /usr/local/bin/dsetup https://cdn.jsdelivr.net/gh/PVQ520/droidspaces-setup@main/setup.sh && chmod +x /usr/local/bin/dsetup && dsetup
+```
+
+> 为什么用 `sh -c "$(...)"` 而不是 `curl ... | sh`：本脚本有交互菜单，管道会让 `sh` 的 stdin 变成脚本内容而不是终端，菜单读不到输入。`sh -c` 形式 stdin 仍是终端，菜单正常。想看脚本内容可以先 `curl -fsSL ... -o setup.sh` 再 `sh setup.sh`。
+
 ## 特性
 
 - 单文件，POSIX sh（busybox ash 可直接运行），无 bash 依赖
@@ -17,35 +39,6 @@ Linux 容器开发环境一键安装脚本（交互菜单 / 国内镜像换源 /
 - 安装清单确认、已安装运行时查看、幂等可重复执行
 - 自动设置北京时间（Asia/Shanghai）：每次安装完成后自动执行，菜单里也提供单独选项
 - 兼容 Alpine（musl）：全部使用发行版原生包，不下载 glibc 预编译二进制
-
-## 用法
-
-### 下载后执行（推荐，最稳）
-
-```sh
-curl -fsSL -o setup.sh https://raw.githubusercontent.com/PVQ520/droidspaces-setup/main/setup.sh
-sh setup.sh
-```
-
-国内网络 raw.githubusercontent.com 不稳定时可用代理：
-
-```sh
-curl -fsSL -o setup.sh https://gh-proxy.com/https://raw.githubusercontent.com/PVQ520/droidspaces-setup/main/setup.sh
-sh setup.sh
-```
-
-### 管道直接执行
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/PVQ520/droidspaces-setup/main/setup.sh | sh
-```
-
-### 作为命令常驻（可选）
-
-```sh
-install -m 755 setup.sh /usr/local/bin/dsetup
-dsetup
-```
 
 ## 交互菜单
 
