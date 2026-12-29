@@ -15,6 +15,7 @@ Linux 容器开发环境一键安装脚本（交互菜单 / 国内镜像换源 /
 - 场景安装：通用 / Python / Node.js / Java / Go / Rust / PHP / Docker / 仅基础工具
 - 自定义安装：逐项勾选运行时，Java、PHP 可选主版本（如 openjdk 21/17、php84/83）
 - 安装清单确认、已安装运行时查看、幂等可重复执行
+- 自动设置北京时间（Asia/Shanghai）：每次安装完成后自动执行，菜单里也提供单独选项
 - 兼容 Alpine（musl）：全部使用发行版原生包，不下载 glibc 预编译二进制
 
 ## 用法
@@ -62,8 +63,9 @@ dsetup
   9. 仅基础工具（bash curl ripgrep git）
   10. 自定义安装（逐项勾选）
   11. 仅换软件源
-  12. 查看已安装运行时
-  13. 退出
+  12. 设为北京时间（Asia/Shanghai）
+  13. 查看已安装运行时
+  14. 退出
 ```
 
 基础工具（`bash curl ripgrep git`）在任何场景下都会一并安装。
