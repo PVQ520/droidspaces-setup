@@ -556,6 +556,7 @@ install_custom() {
     for r in $runtimes; do
         [ "$r" = "docker" ] && enable_docker
     done
+    setup_timezone
     return 0
 }
 
@@ -567,6 +568,25 @@ enable_docker() {
     elif command -v systemctl >/dev/null 2>&1; then
         systemctl enable --now docker 2>/dev/null || echo "${C_YELLOW}Docker 已安装，启动失败时可手动执行 systemctl start docker 查看原因。${C_RESET}"
     fi
+}
+
+# ── 时区设置为北京时间（Asia/Shanghai）──
+setup_timezone() {
+    tz="Asia/Shanghai"
+    if [ ! -e "/usr/share/zoneinfo/$tz" ]; then
+        pkg_add tzdata >/dev/null 2>&1 || true
+    fi
+    if [ ! -e "/usr/share/zoneinfo/$tz" ]; then
+        echo "${C_YELLOW}未找到时区数据 $tz，跳过时区设置。${C_RESET}"
+        return 0
+    fi
+    if command -v timedatectl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+        timedatectl set-timezone "$tz" >/dev/null 2>&1 || true
+    fi
+    ln -sf "/usr/share/zoneinfo/$tz" /etc/localtime 2>/dev/null
+    echo "$tz" > /etc/timezone 2>/dev/null
+    export TZ="$tz"
+    echo "${C_GREEN}时区已设置为北京时间（$tz）${C_RESET}"
 }
 
 # ── 已安装运行时一览 ──
@@ -623,6 +643,7 @@ install_light_runtimes() {
     done
     pkg_add $pkgs || return 1
     case "$runtimes" in *docker*) enable_docker ;; esac
+    setup_timezone
     return 0
 }
 
@@ -640,8 +661,9 @@ env_install_menu() {
     TOTAL=$(echo $SCENARIO_IDS | wc -w)
     CUSTOM_IDX=$((TOTAL + 1))
     MIRROR_IDX=$((TOTAL + 2))
-    LIST_IDX=$((TOTAL + 3))
-    EXIT_IDX=$((TOTAL + 4))
+    TZ_IDX=$((TOTAL + 3))
+    LIST_IDX=$((TOTAL + 4))
+    EXIT_IDX=$((TOTAL + 5))
     while :; do
         echo ""
         echo "${C_CYAN}环境安装${C_RESET} — 选择要安装的开发环境"
@@ -653,6 +675,7 @@ env_install_menu() {
         done
         printf "  ${C_GREEN}%d.${C_RESET} 自定义安装（逐项勾选）\n" "$CUSTOM_IDX"
         printf "  ${C_GREEN}%d.${C_RESET} 仅换软件源\n" "$MIRROR_IDX"
+        printf "  ${C_GREEN}%d.${C_RESET} 设为北京时间（Asia/Shanghai）\n" "$TZ_IDX"
         printf "  ${C_GREEN}%d.${C_RESET} 查看已安装运行时\n" "$LIST_IDX"
         printf "  ${C_DIM}%d. 退出${C_RESET}\n" "$EXIT_IDX"
         echo "${C_YELLOW}──────────────────────────────${C_RESET}"
@@ -687,6 +710,8 @@ env_install_menu() {
         elif [ "$choice" -eq "$MIRROR_IDX" ]; then
             ask_mirror
             echo "软件源已更新。"
+        elif [ "$choice" -eq "$TZ_IDX" ]; then
+            setup_timezone
         elif [ "$choice" -eq "$LIST_IDX" ]; then
             list_installed
         elif [ "$choice" -eq "$EXIT_IDX" ]; then
